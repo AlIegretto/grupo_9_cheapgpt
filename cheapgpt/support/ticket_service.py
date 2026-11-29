@@ -10,6 +10,18 @@ MIN_MESSAGE_LENGTH = 10
 
 
 @dataclass(frozen=True)
+class ComplaintData:
+    name: str
+    email: str
+    message: str
+    channel: str
+    is_premium: bool
+    previous_tickets: int
+    language: str
+    created_at: datetime
+
+
+@dataclass(frozen=True)
 class Ticket:
     id: str
     name: str
@@ -45,11 +57,13 @@ class TicketService:
         previous_tickets = len(self.tickets_for(email))
         created_at = self._clock()
         return self._register_ticket(
-            name, email, message, channel, is_premium, previous_tickets, language, created_at
+            ComplaintData(name, email, message, channel, is_premium, previous_tickets, language, created_at)
         )
 
-    def _register_ticket(self, name, email, message, channel, is_premium,
-                          previous_tickets, language, created_at):
+    def _register_ticket(self, data: ComplaintData) -> Ticket:
+        name, email, message = data.name, data.email, data.message
+        channel, is_premium, language = data.channel, data.is_premium, data.language
+        previous_tickets, created_at = data.previous_tickets, data.created_at
         if not name.strip():
             raise ValueError("El nombre no puede estar vacio")
         if "@" not in email:
